@@ -1,40 +1,44 @@
-## 文件位置
+# Tensura Guild Commission Task JSON Authoring Wiki
 
-公会委托JSON放在：
+This document explains how to add new Free Guild commission tasks for data pack authors, modpack authors, and mod maintainers. Guild commissions are data-driven, so most new tasks only require a task JSON file and matching localization entries. Java code changes are not required for ordinary task additions.
+
+## File Location
+
+Guild commission JSON files are loaded from:
 
 ```text
 src/main/resources/data/tensura_guild/guild_tasks/<task_id>.json
 ```
 
-例如：
+Example:
 
 ```text
 src/main/resources/data/tensura_guild/guild_tasks/kill_5_slimes.json
 ```
 
-这个文件会注册成任务ID：
+This file becomes the task ID:
 
 ```text
 tensura_guild:kill_5_slimes
 ```
 
-如果用数据包扩展，也可以放在自己的命名空间下：
+Data packs can also add tasks under their own namespace:
 
 ```text
 data/<your_namespace>/guild_tasks/<task_id>.json
 ```
 
-任务ID会变成：
+The task ID becomes:
 
 ```text
 <your_namespace>:<task_id>
 ```
 
-文件名建议只用小写英文字母、数字和下划线，例如`collect_8_magic_ore_shards.json`。
+Use only lowercase letters, numbers, and underscores in file names. Example: `collect_8_magic_ore_shards.json`.
 
-## 最小结构
+## Minimal Structure
 
-一个任务至少需要这些字段：
+A task needs at least these fields:
 
 ```json
 {
@@ -49,59 +53,59 @@ data/<your_namespace>/guild_tasks/<task_id>.json
 }
 ```
 
-`title`和`description`是语言文件key，不是直接显示文本。必须在语言文件里补翻译，否则游戏里会显示key本身。
+`title` and `description` are localization keys, not direct display text. Add matching entries to the language files, or the game will display the raw keys.
 
-语言文件位置：
+Language file locations:
 
 ```text
 src/main/resources/assets/tensura_guild/lang/zh_cn.json
 src/main/resources/assets/tensura_guild/lang/en_us.json
 ```
 
-语言条目例子：
+Localization entry example:
 
 ```json
 {
-  "task.tensura_guild.collect_4_hipokute_flowers.title": "收集4朵希波库特花",
-  "task.tensura_guild.collect_4_hipokute_flowers.description": "希波库特花是恢复药与精炼配方的重要材料。带回4朵希波库特花吧！"
+  "task.tensura_guild.collect_4_hipokute_flowers.title": "Collect 4 Hipokute Flowers",
+  "task.tensura_guild.collect_4_hipokute_flowers.description": "Hipokute flowers are important materials for recovery medicine and refinement recipes. Bring back 4 hipokute flowers."
 }
 ```
 
-## 字段总表
+## Field Reference
 
-| 字段 | 类型 | 必填 | 默认值 | 说明 |
+| Field | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `title` | 字符串 | 是 | 无 | 任务标题的翻译key。 |
-| `description` | 字符串 | 是 | 无 | 任务描述的翻译key。 |
-| `rank` | 字符串 | 否 | `F` | 任务等级。可用`F`、`E`、`D`、`C`、`B`、`A`、`S`。大小写会被标准化。 |
-| `target` | 资源ID | 否 | 无 | 讨伐目标实体ID。有这个字段就是讨伐任务。 |
-| `required_item` | 资源ID | 否 | 无 | 提交物品ID。有这个字段就是提交物品任务。 |
-| `required_item_tag` | 资源ID | 否 | 无 | 提交物品标签ID。背包内任意匹配标签的物品都可提交。 |
-| `required_mod` | 字符串 | 否 | 无 | 依赖的modid。如果该mod没加载，任务不会进入任务池。 |
-| `amount` | 正整数 | 是 | 无 | 讨伐数量或提交数量。定位群体刷新任务会被`spawn_count`到`spawn_max_count`的随机数量覆盖。 |
-| `reward_item` | 资源ID | 是 | 无 | 奖励物品ID。 |
-| `reward_count` | 正整数 | 是 | 无 | 奖励物品数量。 |
-| `experience` | 整数 | 否 | `5` | 完成后获得的冒险经验。小于0会按0处理。 |
-| `party_only` | 布尔值 | 否 | `false` | 是否必须小队接取。设为`true`时，需要玩家在至少2名在线成员的小队中，由队长接取。 |
-| `reward_per_member` | 布尔值 | 否 | `false` | 小队接取时是否每个参与成员都获得完整物品奖励。否则奖励按在线参与成员平分，余数给队长。 |
-| `experience_per_member` | 布尔值 | 否 | `false` | 小队接取时是否每个参与成员都获得完整冒险经验。否则经验按在线参与成员平分，余数给队长。 |
-| `structure_tag` | 资源ID | 否 | 无 | 结构范围讨伐用。击杀必须发生在这个结构标签内某个结构附近。 |
-| `structure_radius` | 整数 | 否 | `0` | 结构范围半径。必须大于0才会和`structure_tag`一起生效。 |
-| `time_limit_ticks` | 非负整数 | 否 | 见下文 | 任务限时，单位tick。`20tick=1秒`。建议需要限时就显式填写。 |
-| `spawn_target` | 布尔值 | 否 | `false` | 是否接取后生成目标坐标，并在玩家接近坐标后刷新目标实体。只对讨伐任务有效。 |
-| `spawn_radius` | 整数 | 否 | `0` | 目标坐标离接取玩家的最大水平距离。必须大于0才会让`spawn_target`生效。 |
-| `spawn_min_distance` | 整数 | 否 | `0` | 目标坐标离接取玩家的最小水平距离。会被限制在`0..spawn_radius`。 |
-| `spawn_trigger_distance` | 整数 | 否 | `0` | 玩家离目标坐标多近时刷新目标实体。必须大于0才会让`spawn_target`生效。 |
-| `spawn_count` | 整数 | 否 | `1` | 定位刷新任务一次刷新目标的最小数量。 |
-| `spawn_max_count` | 整数 | 否 | `1` | 定位刷新任务一次刷新目标的最大数量。小于`spawn_count`时会被修正到`spawn_count`。 |
-| `spawn_biomes` | 资源ID数组 | 否 | `[]` | 限定目标坐标所在生物群系。为空时不限制生物群系。 |
-| `refresh_chance` | 小数 | 否 | `1.0` | 委托栏刷新时进入候选池的概率，范围`0.0..1.0`。手动命令添加不受这个概率限制。 |
+| `title` | string | Yes | None | Localization key for the task title. |
+| `description` | string | Yes | None | Localization key for the task description. |
+| `rank` | string | No | `F` | Task rank. Valid values are `F`, `E`, `D`, `C`, `B`, `A`, and `S`. The value is normalized to uppercase. |
+| `target` | resource ID | No | None | Target entity ID. If present, the task is a kill task. |
+| `required_item` | resource ID | No | None | Required item ID. If present, the task is an item submission task. |
+| `required_item_tag` | resource ID | No | None | Required item tag ID. Any inventory item matching the tag can be submitted. |
+| `required_mod` | string | No | None | Required mod ID. If that mod is not loaded, the task is skipped. |
+| `amount` | positive integer | Yes | None | Required kill count or item count. For multi-spawn target tasks, the actual required count is generated from `spawn_count` to `spawn_max_count`. |
+| `reward_item` | resource ID | Yes | None | Reward item ID. |
+| `reward_count` | positive integer | Yes | None | Reward item count. |
+| `experience` | integer | No | `5` | Adventure experience awarded on completion. Negative values are clamped to `0`. |
+| `party_only` | boolean | No | `false` | Whether the task must be accepted by a party. If `true`, the player must be in a party with at least 2 online members, and the party leader must accept the task. |
+| `reward_per_member` | boolean | No | `false` | For party tasks, whether every participating member receives the full item reward. If `false`, the reward is split between online participants, and the remainder goes to the leader. |
+| `experience_per_member` | boolean | No | `false` | For party tasks, whether every participating member receives the full adventure experience reward. If `false`, experience is split between online participants, and the remainder goes to the leader. |
+| `structure_tag` | resource ID | No | None | Used by structure-area kill tasks. The kill must happen near a structure in this structure tag. |
+| `structure_radius` | integer | No | `0` | Structure-area radius in blocks. Must be greater than `0` to work with `structure_tag`. |
+| `time_limit_ticks` | non-negative integer | No | See below | Task time limit in ticks. `20 ticks = 1 second`. If a task should have a clear time limit, set this explicitly. |
+| `spawn_target` | boolean | No | `false` | Whether accepting the task generates target coordinates and spawns the target entity when the player approaches the coordinates. Only works for kill tasks. |
+| `spawn_radius` | integer | No | `0` | Maximum horizontal distance from the accepting player to the generated target coordinates. Must be greater than `0` for `spawn_target` to work. |
+| `spawn_min_distance` | integer | No | `0` | Minimum horizontal distance from the accepting player to the generated target coordinates. Clamped to `0..spawn_radius`. |
+| `spawn_trigger_distance` | integer | No | `0` | Distance from the target coordinates at which the target entity spawns. Must be greater than `0` for `spawn_target` to work. |
+| `spawn_count` | integer | No | `1` | Minimum number of target entities spawned by a coordinate-based target task. |
+| `spawn_max_count` | integer | No | `1` | Maximum number of target entities spawned by a coordinate-based target task. If lower than `spawn_count`, it is raised to `spawn_count`. |
+| `spawn_biomes` | resource ID array | No | `[]` | Allowed biomes for the generated target coordinates. Empty means no biome restriction. |
+| `refresh_chance` | decimal | No | `1.0` | Chance for the task to enter the board refresh candidate pool. Range: `0.0..1.0`. Manual command insertion ignores this value. |
 
-## 任务类型
+## Task Types
 
-### 1.普通讨伐任务
+### 1. Basic Kill Task
 
-使用`target`指定实体ID，`amount`是需要击杀的数量。
+Use `target` to specify the entity ID. `amount` is the required kill count.
 
 ```json
 {
@@ -116,11 +120,11 @@ src/main/resources/assets/tensura_guild/lang/en_us.json
 }
 ```
 
-进度来源是玩家击杀事件。只有实际击杀目标实体才会增加进度。
+Progress comes from player kill events. The player must actually kill the target entity for progress to increase.
 
-### 2.提交物品任务
+### 2. Item Submission Task
 
-使用`required_item`或`required_item_tag`。玩家提交任务时会检查背包数量并扣除物品。
+Use `required_item` or `required_item_tag`. When the player submits the task, the system checks the player's inventory and consumes the required items.
 
 ```json
 {
@@ -135,11 +139,11 @@ src/main/resources/assets/tensura_guild/lang/en_us.json
 }
 ```
 
-`craft_*`命名的任务本质上也是提交物品任务。系统不会监听合成事件，只会在提交时检查背包物品。
+Tasks named with `craft_*` are still item submission tasks. The system does not listen for crafting events. It only checks the player's inventory when the task is submitted.
 
-### 3.物品标签提交任务
+### 3. Item Tag Submission Task
 
-如果多个物品都能算同一种材料，用`required_item_tag`。
+Use `required_item_tag` when multiple items should count as the same required material.
 
 ```json
 {
@@ -154,7 +158,7 @@ src/main/resources/assets/tensura_guild/lang/en_us.json
 }
 ```
 
-对应标签文件示例：
+Matching tag file example:
 
 ```text
 src/main/resources/data/tensura_guild/tags/item/tool_rack.json
@@ -170,11 +174,11 @@ src/main/resources/data/tensura_guild/tags/item/tool_rack.json
 }
 ```
 
-不建议同时写`required_item`和`required_item_tag`，除非你明确希望两者任意一种都能计数。
+Do not set both `required_item` and `required_item_tag` unless you intentionally want either the exact item or any item in the tag to count.
 
-### 4.结构范围讨伐任务
+### 4. Structure-Area Kill Task
 
-使用`target`、`structure_tag`和`structure_radius`。目标实体必须在结构标签对应结构附近被击杀才计数。
+Use `target`, `structure_tag`, and `structure_radius`. The target entity must be killed near a structure in the specified structure tag.
 
 ```json
 {
@@ -193,7 +197,7 @@ src/main/resources/data/tensura_guild/tags/item/tool_rack.json
 }
 ```
 
-结构标签文件示例：
+Structure tag file example:
 
 ```text
 src/main/resources/data/tensura_guild/tags/worldgen/structure/giant_ant_nests.json
@@ -207,13 +211,13 @@ src/main/resources/data/tensura_guild/tags/worldgen/structure/giant_ant_nests.js
 }
 ```
 
-`structure_radius`是方块距离。半径太小会导致玩家在结构边缘击杀不计数，通常建议按结构尺寸留一些余量。
+`structure_radius` is measured in blocks. If the radius is too small, kills near the edge of the structure may not count. Use a radius that covers the structure size with some margin.
 
-### 5.接取后给坐标并刷新目标的讨伐任务
+### 5. Coordinate-Based Target Spawn Kill Task
 
-使用`spawn_target:true`。玩家接取任务后会得到目标坐标；到达`spawn_trigger_distance`范围内后，系统会在目标附近寻找地面刷新实体。
+Use `spawn_target:true`. After accepting the task, the player receives target coordinates. When the player enters the `spawn_trigger_distance` range, the system looks for nearby ground and spawns the target entity.
 
-单体例子：
+Single target example:
 
 ```json
 {
@@ -236,7 +240,7 @@ src/main/resources/data/tensura_guild/tags/worldgen/structure/giant_ant_nests.js
 }
 ```
 
-群体例子：
+Group target example:
 
 ```json
 {
@@ -262,15 +266,15 @@ src/main/resources/data/tensura_guild/tags/worldgen/structure/giant_ant_nests.js
 }
 ```
 
-群体刷新任务会在接取时随机生成本次实际击杀数量，范围是`spawn_count..spawn_max_count`。如果`spawn_count`或`spawn_max_count`大于1，`amount`仍然必须写，但实际需求数量会使用随机值。
+For group spawn tasks, the actual required kill count is randomly generated when the task is accepted. The range is `spawn_count..spawn_max_count`. `amount` is still required in the JSON, but the generated count is used for the active task.
 
-`spawn_biomes`不为空时，系统会尝试在`spawn_radius`范围内寻找最近的允许生物群系。找不到合适生物群系时，任务不会显示或无法接取。
+If `spawn_biomes` is not empty, the system tries to find an allowed biome within `spawn_radius`. If no suitable biome can be found near the player, the task will not be displayed or cannot be accepted.
 
-单体刷新任务会追踪具体实体UUID。如果目标被非任务授权玩家击杀，任务组会失败。群体刷新任务则按目标坐标附近的击杀计数。
+Single target spawn tasks track a specific entity UUID. If the target is killed by an unauthorized player, the task group fails. Group target spawn tasks count kills near the target coordinates instead.
 
-### 6.小队任务
+### 6. Party Task
 
-设定`party_only:true`可以强制任务必须小队接取。
+Set `party_only:true` to force party acceptance.
 
 ```json
 {
@@ -299,38 +303,38 @@ src/main/resources/data/tensura_guild/tags/worldgen/structure/giant_ant_nests.js
 }
 ```
 
-注意：
+Notes:
 
-- `party_only:true`表示必须至少2名在线成员，并且由队长接取。
-- 即使`party_only:false`，玩家在小队中接取任务时也会按小队任务处理。
-- `reward_per_member:false`时，物品奖励平分，余数给队长。
-- `experience_per_member:false`时，冒险经验平分，余数给队长。
+- `party_only:true` requires at least 2 online party members, and only the party leader can accept the task.
+- Even when `party_only:false`, a task accepted while the player is in a party is handled as a party task.
+- If `reward_per_member:false`, item rewards are split, and any remainder goes to the leader.
+- If `experience_per_member:false`, adventure experience is split, and any remainder goes to the leader.
 
-## 等级与刷新
+## Rank And Refreshing
 
-`rank`决定任务显示给哪个冒险等级的玩家。玩家等级达到任务等级后才会看到该任务。
+`rank` decides which adventure rank can see the task. A player must reach the task's rank before the task can appear for them.
 
-等级顺序：
+Rank order:
 
 ```text
 F -> E -> D -> C -> B -> A -> S
 ```
 
-当前冒险经验门槛：
+Current total adventure experience thresholds:
 
-| rank | 需要总冒险经验 |
+| Rank | Required Total Adventure Experience |
 | --- | --- |
-| F | `0`起 |
-| E | `101`起 |
-| D | `301`起 |
-| C | `501`起 |
-| B | `701`起 |
-| A | `1001`起 |
-| S | `2001`起 |
+| F | Starts at `0` |
+| E | Starts at `101` |
+| D | Starts at `301` |
+| C | Starts at `501` |
+| B | Starts at `701` |
+| A | Starts at `1001` |
+| S | Starts at `2001` |
 
-委托栏刷新时，每个等级池会随机抽取一定数量：
+When the commission board refreshes, each rank pool selects a random number of tasks:
 
-| rank | 每次刷新数量 |
+| Rank | Tasks Per Refresh |
 | --- | --- |
 | F | `4..9` |
 | E | `3..8` |
@@ -340,7 +344,7 @@ F -> E -> D -> C -> B -> A -> S
 | A | `2..5` |
 | S | `1..3` |
 
-`refresh_chance`会影响任务进入候选池的概率：
+`refresh_chance` controls whether a task enters the candidate pool:
 
 ```json
 {
@@ -348,26 +352,26 @@ F -> E -> D -> C -> B -> A -> S
 }
 ```
 
-常用建议：
+Recommended values:
 
-- 普通任务：不写，默认`1.0`。
-- 稀有任务：`0.35`或更低。
-- 需要常出现的变体：`0.85`。
-- 测试任务：先不写，方便刷新到。
+- Normal task: omit the field, default is `1.0`.
+- Rare task: `0.35` or lower.
+- Frequent variant: `0.85`.
+- Test task: omit the field so it is easier to refresh.
 
-## 限时
+## Time Limits
 
-`time_limit_ticks`单位是tick：
+`time_limit_ticks` uses ticks:
 
 ```text
-20tick = 1秒
-1200tick = 1分钟
-72000tick = 60分钟
-28800tick = 1个委托日
-288000tick = 10个委托日
+20 ticks = 1 second
+1200 ticks = 1 minute
+72000 ticks = 60 minutes
+28800 ticks = 1 commission day
+288000 ticks = 10 commission days
 ```
 
-例子：
+Example:
 
 ```json
 {
@@ -375,16 +379,16 @@ F -> E -> D -> C -> B -> A -> S
 }
 ```
 
-建议：
+Recommendations:
 
-- 明确想要限时，就写`time_limit_ticks`。
-- 想要长时间制作任务，可用`288000`。
-- 想要短时间追踪讨伐，可用`36000`。
-- 不建议依赖默认值，尤其是提交物品类任务。
+- If the task should have a clear time limit, set `time_limit_ticks`.
+- Long crafting or submission tasks can use `288000`.
+- Short tracking kill tasks can use `36000`.
+- Avoid relying on defaults, especially for item submission tasks.
 
-## 依赖mod任务
+## Optional Mod Tasks
 
-如果任务目标来自可选mod，写`required_mod`：
+If the task target comes from an optional mod, set `required_mod`:
 
 ```json
 {
@@ -401,11 +405,11 @@ F -> E -> D -> C -> B -> A -> S
 }
 ```
 
-如果`mortal_cultivation`没加载，这个任务会在数据加载时被跳过，避免缺少物品或实体导致问题。
+If `mortal_cultivation` is not loaded, this task is skipped during data loading. This prevents missing item or entity problems.
 
-## 常见模板
+## Common Templates
 
-### 收集任务模板
+### Collection Task Template
 
 ```json
 {
@@ -420,7 +424,7 @@ F -> E -> D -> C -> B -> A -> S
 }
 ```
 
-### 讨伐任务模板
+### Kill Task Template
 
 ```json
 {
@@ -435,7 +439,7 @@ F -> E -> D -> C -> B -> A -> S
 }
 ```
 
-### 定位刷新讨伐模板
+### Coordinate-Based Target Spawn Template
 
 ```json
 {
@@ -459,7 +463,7 @@ F -> E -> D -> C -> B -> A -> S
 }
 ```
 
-### 小队Boss任务模板
+### Party Boss Task Template
 
 ```json
 {
@@ -478,9 +482,9 @@ F -> E -> D -> C -> B -> A -> S
 }
 ```
 
-## 命名建议
+## Naming Guidelines
 
-任务文件名和任务key建议保持一致：
+Keep the file name and localization key task ID consistent:
 
 ```text
 kill_5_slimes.json
@@ -488,80 +492,80 @@ task.tensura_guild.kill_5_slimes.title
 task.tensura_guild.kill_5_slimes.description
 ```
 
-常用前缀：
+Common prefixes:
 
-- `kill_`：讨伐任务。
-- `collect_`：收集或提交物品任务。
-- `craft_`：制作后提交物品任务。
-- `party_`：强制小队任务。
-- `find_`：寻找并提交稀有物品任务。
+- `kill_`: kill task.
+- `collect_`: collection or item submission task.
+- `craft_`: crafted item submission task.
+- `party_`: forced party task.
+- `find_`: rare item search and submission task.
 
-描述文本建议写清楚：
+Task descriptions should state:
 
-- 目标是什么。
-- 数量是多少。
-- 是否需要去指定坐标。
-- 是否需要小队。
-- 是否有时间限制。
-- 是否需要返回公会提交。
+- What the target is.
+- How many are required.
+- Whether the player must travel to target coordinates.
+- Whether a party is required.
+- Whether there is a time limit.
+- Whether the player must return to the guild to submit the task.
 
-## 测试流程
+## Testing Workflow
 
-新增或修改任务后：
+After adding or editing a task:
 
-1. 确认JSON没有注释、尾逗号和拼写错误。
-2. 确认`target`、`required_item`、`reward_item`等资源ID真实存在。
-3. 确认`title`和`description`在`zh_cn.json`、`en_us.json`里有翻译。
-4. 进游戏执行`/reload`重新加载数据。
-5. 用命令手动加入任务池测试：
+1. Confirm the JSON has no comments, trailing commas, or misspelled fields.
+2. Confirm `target`, `required_item`, `reward_item`, and similar resource IDs exist.
+3. Confirm `title` and `description` have entries in both `zh_cn.json` and `en_us.json`.
+4. Run `/reload` in game to reload data.
+5. Add the task to the task pool manually:
 
 ```mcfunction
 /tensuraguild task add tensura_guild:<task_id>
 ```
 
-6. 或刷新整个委托栏：
+6. Or refresh the whole commission board:
 
 ```mcfunction
 /tensuraguild task refresh
 ```
 
-7. 如果任务等级太高，可临时给自己冒险经验：
+7. If the task rank is too high, temporarily give yourself adventure experience:
 
 ```mcfunction
 /tensuraguild guild experience add @s 1000
 ```
 
-8. 接取任务，检查任务纸、坐标、进度、提交、奖励和冒险经验是否正确。
+8. Accept the task and verify the task paper, coordinates, progress, submission, rewards, and adventure experience.
 
-如果任务没有加载，先看日志里有没有类似：
+If the task does not load, check the log for messages like:
 
 ```text
 Failed to parse guild task <id>: <error>
 ```
 
-## 常见错误
+## Common Mistakes
 
-- 忘记写`amount`、`reward_item`或`reward_count`，任务会解析失败。
-- `reward_count`、`amount`写成0，任务会解析失败或被修正，不建议这样写。
-- `target`实体ID写错，讨伐不会计数，定位刷新任务可能失败。
-- `required_item`物品ID写错，玩家永远无法提交。
-- `required_item_tag`没有对应标签文件，玩家无法提交匹配物品。
-- `structure_tag`写了但没有结构标签文件，结构范围讨伐不会正常计数。
-- `spawn_target:true`但`spawn_radius`或`spawn_trigger_distance`是0，定位刷新不会生效。
-- `spawn_biomes`写得太窄，玩家附近找不到目标生物群系时任务不会显示或无法接取。
-- 忘记语言文件，游戏里会显示`task.tensura_guild.xxx.title`这种key。
+- Missing `amount`, `reward_item`, or `reward_count` causes parsing failure.
+- Setting `amount` or `reward_count` to `0` is invalid or will be corrected. Do not use `0`.
+- A wrong `target` entity ID means kills will not count, and coordinate-based spawn tasks may fail.
+- A wrong `required_item` ID means players can never submit the task.
+- A `required_item_tag` without a matching tag file means matching items cannot be submitted.
+- A `structure_tag` without a matching structure tag file makes structure-area kill tasks unable to count correctly.
+- `spawn_target:true` with `spawn_radius` or `spawn_trigger_distance` set to `0` will not work.
+- If `spawn_biomes` is too restrictive, the task may not appear or may not be accepted because no valid biome can be found nearby.
+- Missing localization entries will make the game show keys like `task.tensura_guild.xxx.title`.
 
-## 快速检查清单
+## Quick Checklist
 
-提交新任务前确认：
+Before submitting a new task, confirm:
 
-- JSON文件在`data/<namespace>/guild_tasks/`下。
-- 文件名和语言key里的`task_id`一致。
-- `rank`符合任务难度。
-- 任务类型只选一种主逻辑：`target`或`required_item`/`required_item_tag`。
-- 数量、奖励、经验符合当前等级。
-- 可选mod内容写了`required_mod`。
-- 定位刷新任务写了`spawn_target`、`spawn_radius`、`spawn_trigger_distance`。
-- 小队任务确认了`party_only`、`reward_per_member`、`experience_per_member`。
-- `zh_cn.json`和`en_us.json`都补了标题和描述。
-- 进游戏`/reload`后能被`/tensuraguild task add`或`/tensuraguild task refresh`测试到。
+- The JSON file is under `data/<namespace>/guild_tasks/`.
+- The file name matches the `<task_id>` used by localization keys.
+- `rank` matches the intended difficulty.
+- The task uses one main logic type: `target` or `required_item`/`required_item_tag`.
+- Amount, reward, and experience match the rank.
+- Optional mod content uses `required_mod`.
+- Coordinate-based target spawn tasks include `spawn_target`, `spawn_radius`, and `spawn_trigger_distance`.
+- Party tasks have the intended `party_only`, `reward_per_member`, and `experience_per_member` values.
+- Both `zh_cn.json` and `en_us.json` have title and description entries.
+- After `/reload`, the task can be tested with `/tensuraguild task add` or `/tensuraguild task refresh`.
